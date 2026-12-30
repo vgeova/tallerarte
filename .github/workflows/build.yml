@@ -1,0 +1,35 @@
+
+name: Build Taller Arte
+
+on:
+  push:
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Descargar repositorio
+        uses: actions/checkout@v4
+
+      - name: Instalar Java 17
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - name: Extraer proyecto
+        run: unzip -o tallerarte-forge-1.20.1.zip
+
+      - name: Compilar mod
+        working-directory: tallerarte-forge-1.20.1
+        run: |
+          chmod +x gradlew
+          ./gradlew build
+
+      - name: Guardar archivo JAR
+        uses: actions/upload-artifact@v4
+        with:
+          name: taller-arte-mod
+          path: tallerarte-forge-1.20.1/build/libs/*.jar
