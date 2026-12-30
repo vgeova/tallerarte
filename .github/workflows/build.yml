@@ -6,12 +6,12 @@ on:
   workflow_dispatch:
 
 jobs:
-  taller-arte:
+  build:
     name: Compilar Taller Arte
     runs-on: ubuntu-latest
 
     steps:
-      - name: Descargar Taller Arte
+      - name: Descargar repositorio
         uses: actions/checkout@v4
 
       - name: Instalar Java 17
@@ -21,11 +21,20 @@ jobs:
           java-version: '17'
 
       - name: Extraer Taller Arte
-        run: unzip -o "taller-arte (1).zip" -d taller-arte
+        run: unzip -o taller-arte.zip -d taller-arte
+
+      - name: Buscar Gradle
+        run: |
+          find taller-arte -name gradlew -type f
 
       - name: Compilar Taller Arte
         run: |
-          cd taller-arte
+          GRADLE=$(find taller-arte -name gradlew -type f | head -n 1)
+          if [ -z "$GRADLE" ]; then
+            echo "No se encontró gradlew"
+            exit 1
+          fi
+          cd "$(dirname "$GRADLE")"
           chmod +x gradlew
           ./gradlew build
 
